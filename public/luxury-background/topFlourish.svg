@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 128" fill="none">
+  <defs>
+    <filter id="flourishEmboss" x="-24%" y="-24%" width="168%" height="168%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.84" result="blur"/>
+      <feOffset dx="1" dy="1" result="shadow"/>
+      <feOffset dx="-1" dy="-1" result="light"/>
+      <feComposite in="shadow" in2="light" operator="arithmetic" k2="1" k3="-1" result="edge"/>
+      <feColorMatrix in="edge" type="matrix" values="0 0 0 0 0.08 0 0 0 0 0.02 0 0 0 0 0.03 0 0 0 0.84 0" result="embossEdge"/>
+      <feBlend in="SourceGraphic" in2="embossEdge" mode="multiply"/>
+    </filter>
+    <path id="flLeaf" d="M0 0 C8 -5 17 -5 24 0 C17 5 8 5 0 0Z"/>
+    <path id="flPetal" d="M0 0 C4 -6 9 -6 13 0 C9 6 4 6 0 0Z"/>
+  </defs>
+
+  <g filter="url(#flourishEmboss)">
+    <path d="M2 62 C66 56 128 56 194 60 C250 63 300 72 358 84" stroke="#46111b" stroke-width="3.7" stroke-linecap="round"/>
+    <path d="M2 62 C66 56 128 56 194 60 C250 63 300 72 358 84" stroke="#672330" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+
+    <path d="M130 60 C148 44 164 30 178 12" stroke="#46111b" stroke-width="2.9" stroke-linecap="round"/>
+    <path d="M196 60 C226 46 252 30 274 8" stroke="#46111b" stroke-width="2.7" stroke-linecap="round"/>
+    <path d="M210 62 C236 70 258 84 278 110" stroke="#46111b" stroke-width="2.4" stroke-linecap="round"/>
+
+    <path d="M262 62 C290 60 318 64 350 74" stroke="#3d0f17" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M250 88 C286 94 318 102 344 118" stroke="#3d0f17" stroke-width="1.7" stroke-linecap="round"/>
+
+    <g fill="#4d1520" stroke="#320d13" stroke-width="0.55">
+      <g transform="translate(172 14) rotate(-30)"><use href="#flLeaf"/></g>
+      <g transform="translate(154 32) rotate(-20)"><use href="#flLeaf"/></g>
+      <g transform="translate(244 24) rotate(18)"><use href="#flLeaf"/></g>
+      <g transform="translate(262 8) rotate(20)"><use href="#flLeaf"/></g>
+      <g transform="translate(252 88) rotate(32)"><use href="#flLeaf"/></g>
+      <g transform="translate(266 108) rotate(40)"><use href="#flLeaf"/></g>
+      <g transform="translate(304 66) rotate(26)"><use href="#flLeaf"/></g>
+      <g transform="translate(316 104) rotate(28)"><use href="#flLeaf"/></g>
+    </g>
+
+    <g fill="#45111b" stroke="#2b0910" stroke-width="0.5">
+      <g transform="translate(286 66)">
+        <circle cx="16" cy="16" r="5.6" fill="#4f1721"/>
+        <g transform="translate(9 8)"><use href="#flPetal"/></g>
+        <g transform="translate(18 8) rotate(72)"><use href="#flPetal"/></g>
+        <g transform="translate(20 16) rotate(144)"><use href="#flPetal"/></g>
+        <g transform="translate(13 21) rotate(216)"><use href="#flPetal"/></g>
+        <g transform="translate(6 17) rotate(288)"><use href="#flPetal"/></g>
+      </g>
+
+      <g transform="translate(312 84) scale(0.84)">
+        <circle cx="14" cy="14" r="4.6" fill="#4b151f"/>
+        <g transform="translate(8 7)"><use href="#flPetal"/></g>
+        <g transform="translate(16 7) rotate(72)"><use href="#flPetal"/></g>
+        <g transform="translate(18 14) rotate(144)"><use href="#flPetal"/></g>
+        <g transform="translate(12 19) rotate(216)"><use href="#flPetal"/></g>
+        <g transform="translate(6 16) rotate(288)"><use href="#flPetal"/></g>
+      </g>
+    </g>
+  </g>
+</svg>

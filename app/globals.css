@@ -1,26 +1,793 @@
+/* ...existing code... */
+
+/* header img — exact header crop, renders at natural proportions */
+.lux-header-img-wrap {
+  width: calc(100% + 2 * clamp(20px, 11%, 88px)); /* cancel parent padding — bleeds edge-to-edge */
+  margin-left: calc(-1 * clamp(20px, 11%, 88px));
+  margin-right: calc(-1 * clamp(20px, 11%, 88px));
+  margin-bottom: -2px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  line-height: 0; /* kill inline gap below img */
+}
+
+.lux-header-img-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(10px, 3.5vw, 22px);
+  background: linear-gradient(to bottom, rgba(44,8,12,0) 0%, rgba(44,8,12,0.25) 100%);
+  pointer-events: none;
+}
+
+.lux-header-img {
+  display: block;
+  width: 100%;
+  height: auto; /* natural proportions — 1055×300px crop = ~21.7% tall at any width */
+  max-width: 100%;
+}
+
+/* Remove nav/SVG overlap styles from top half */
+.lux-layer, .lux-nav, .lux-flourish, .lux-side-floral, .lux-corner, .lux-seal-btn {
+  display: none !important;
+}
 @import "tailwindcss";
 
+/* ─── Design Tokens ───────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gold:        #b8841e;
+  --gold-bright: #cc9a2c;
+  --gold-pale:   #e0b85a;
+  --gold-warm:   #f0c96a;
+  --gold-dark:   #7a5410;
+  --gold-dim:    rgba(184,132,30,0.5);
+  --burg-deep:   #070205; /* was #0d0307, now darker */
+  --burg-base:   #2a0610; /* was #3b0b12, now darker */
+  --burg-mid:    #3a0a18; /* was #5a1420, now darker */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--burg-deep);
+  --color-foreground: #f0ddb8;
+  --font-sans: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* ─── Base ────────────────────────────────────────────────── */
+body {
+  min-height: 100%;
+  background-color: var(--burg-deep);
+  color: #f0ddb8;
+  font-family: var(--font-body), serif;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Stage ─────────────────────────────────────────────────────── */
+.luxury-bg-stage {
+  position: relative;
+  width: 100vw;
+  max-width: 768px;
+  margin: 0 auto;
+  /*
+    Two-layer system:
+    1) top single header image (in JSX)
+    2) continuous body texture underneath (CSS)
+  */
+  background-color: #2c080c;
+  background-image: url('/bg-final-body.png');
+  background-repeat: repeat-y;
+  background-position: top center;
+  background-size: 100% auto;
+  /* Align all direct children (the flattened content) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--gold);
+  padding: 0 clamp(20px, 11%, 88px) 60px;
+  box-sizing: border-box;
+  /* Ensure no visual gaps or seams */
+  line-height: 1;
+}
+
+/* No pseudo-element overlays — they caused differential darkening between img and background */
+.luxury-bg-stage::before { display: none; }
+.luxury-bg-stage::after  { display: none; }
+
+/* ─── Decorative background layer ────────────────────────── */
+.lux-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.lux-layer img {
+  position: absolute;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Top flourish branches flanking the nav seal */
+.lux-flourish {
+  top: 0;
+  width: clamp(200px, 44%, 330px);
+  height: 90px;
+  opacity: 0.78;
+  z-index: 14;
+}
+
+.lux-flourish-left {
+  left: calc(50% - 22px);
+  transform: translateX(-100%) scaleX(-1);
+  transform-origin: right center;
+}
+
+.lux-flourish-right {
+  left: calc(50% + 22px);
+}
+
+/* Side floral columns — prominent, screen-blended for emboss look */
+.lux-side-floral {
+  top: 70px;
+  width: clamp(130px, 26%, 195px);
+  height: 960px;
+  opacity: 0.68;
+  z-index: 10;
+  mix-blend-mode: screen;
+}
+
+.lux-side-floral-left  { left: -10px; }
+.lux-side-floral-right { right: -10px; transform: scaleX(-1); }
+
+/* Bottom corner accent florals */
+.lux-corner {
+  bottom: 0;
+  width: clamp(90px, 18%, 148px);
+  opacity: 0.55;
+  z-index: 10;
+  mix-blend-mode: screen;
+}
+
+.lux-corner-left  { left:  0; transform: scale(0.52);  transform-origin: left bottom; }
+.lux-corner-right { right: 0; transform: scale(-0.52, 0.52); transform-origin: right bottom; }
+
+/* Subtle centre luminance */
+.lux-empty-center {
+  position: absolute;
+  left: 50%;
+  top: 90px;
+  width: 70%;
+  height: 860px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(96,26,44,0.1) 0%, transparent 68%);
+}
+
+
+
+/* ─── Navigation ──────────────────────────────────────────── */
+/*  Grid guarantees seal is ALWAYS perfectly centred          */
+.lux-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-family: var(--font-body), serif;
+  font-size: clamp(9px, 1.4vw, 11.5px);
+  letter-spacing: 0.14em;
+  padding: 18px clamp(14px, 4.5%, 44px) 0;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 40;
+  text-transform: uppercase;
+}
+
+.lux-nav-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 36px);
+}
+
+.lux-nav-group:first-child { justify-content: flex-end; }
+.lux-nav-group:last-child  { justify-content: flex-start; }
+
+.lux-nav span {
+  color: var(--gold-bright);
+  opacity: 0.85;
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+
+.lux-nav span:hover { opacity: 1; }
+
+.lux-nav span[data-active] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--gold-dim);
+}
+
+/* Seal — grid-centred, circle-clipped jpg */
+.lux-seal-btn {
+  justify-self: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  border-radius: 50%;
+  filter: drop-shadow(0 4px 22px rgba(0,0,0,0.7)) drop-shadow(0 0 8px rgba(180,130,30,0.25));
+  transition: filter 0.22s ease, transform 0.22s ease;
+  outline-offset: 5px;
+}
+
+.lux-seal-btn:hover {
+  filter: drop-shadow(0 6px 28px rgba(0,0,0,0.7)) drop-shadow(0 0 14px rgba(201,148,42,0.45)) brightness(1.1);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.lux-seal-btn:focus-visible {
+  outline: 2px solid var(--gold);
+}
+
+.lux-seal-img {
+  display: block;
+  width: clamp(72px, 13.5vw, 110px);
+  height: clamp(72px, 13.5vw, 110px);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+}
+
+
+
+.lux-script-name {
+  margin: 0;
+  /* Cormorant Garamond italic — elegant, no clipping */
+  font-family: var(--font-display), serif;
+  font-style: italic;
+  font-size: clamp(72px, 18vw, 130px);
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  /* Rustic burnished gold shimmer */
+  background: linear-gradient(
+    118deg,
+    #7a5410 0%,
+    #b8841e 12%,
+    #d9a83a 24%,
+    #f0c96a 38%,
+    #fde79a 50%,
+    #e8b84b 62%,
+    #b8841e 76%,
+    #d9a83a 88%,
+    #7a5410 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: goldShimmer 5s linear infinite;
+  filter: drop-shadow(0 2px 12px rgba(120,80,10,0.45));
+}
+
+/* "and" with flanking horizontal rules */
+.lux-and-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 18px 0;
+  width: min(100%, 280px);
+}
+
+.lux-and-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,148,42,0.4), transparent);
+}
+
+.lux-and {
+  font-family: var(--font-script), serif;
+  font-size: clamp(32px, 7vw, 54px);
+  line-height: 1;
+  flex-shrink: 0;
+  background: linear-gradient(
+    118deg,
+    #9a6a14 0%,
+    #cc9a2c 30%,
+    #f0c96a 50%,
+    #cc9a2c 70%,
+    #9a6a14 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: goldShimmer 6s linear infinite reverse;
+}
+
+.lux-invite-line {
+  margin-top: 24px;
+  font-size: clamp(9.5px, 1.5vw, 12px);
+  letter-spacing: 0.32em;
+  font-family: var(--font-display), serif;
+  color: rgba(224,184,90,0.78);
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(80,50,0,0.5);
+}
+
+.lux-ornament-row {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Date block */
+.lux-date-row {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: min(100%, 400px);
+}
+
+.lux-date-side {
+  font-family: var(--font-display), serif;
+  font-size: clamp(9px, 1.4vw, 11.5px);
+  color: rgba(224,184,90,0.78);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0 10px;
+  line-height: 1.6;
+}
+
+.lux-date-center {
+  border-left:  1px solid rgba(184,132,30,0.38);
+  border-right: 1px solid rgba(184,132,30,0.38);
+  padding: 10px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.lux-month {
+  font-family: var(--font-display), serif;
+  font-size: clamp(8.5px, 1.3vw, 10.5px);
+  color: rgba(224,184,90,0.78);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.lux-day {
+  font-family: var(--font-display), serif;
+  font-size: clamp(50px, 10vw, 78px);
+  line-height: 0.88;
+  font-weight: 300;
+  background: linear-gradient(160deg, #e8c050 0%, #fde79a 42%, #c9921e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2px 8px rgba(100,60,0,0.4));
+}
+
+.lux-year {
+  font-family: var(--font-display), serif;
+  font-size: clamp(8.5px, 1.3vw, 10.5px);
+  color: rgba(224,184,90,0.78);
+  letter-spacing: 0.28em;
+}
+
+/* Venue */
+.lux-venue {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.lux-venue-title {
+  margin: 5px 0 0;
+  font-family: var(--font-display), serif;
+  font-size: clamp(14px, 2.6vw, 20px);
+  letter-spacing: 0.18em;
+  color: var(--gold-pale);
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(80,50,0,0.55);
+}
+
+.lux-venue-sub {
+  margin: 0;
+  font-family: var(--font-body), serif;
+  font-size: clamp(10.5px, 1.6vw, 13px);
+  color: rgba(232,200,142,0.68);
+  letter-spacing: 0.05em;
+}
+
+/* RSVP button */
+.lux-rsvp {
+  margin-top: 32px;
+  margin-bottom: 8px;
+  min-width: 164px;
+  border: 1px solid rgba(200,158,50,0.6);
+  background: transparent;
+  color: var(--gold-pale);
+  font-family: var(--font-display), serif;
+  font-size: clamp(9.5px, 1.5vw, 12px);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  padding: 13px 44px;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+  outline-offset: 4px;
+  box-shadow: inset 0 0 0 1px rgba(200,158,50,0.12), 0 2px 16px rgba(0,0,0,0.22);
+}
+
+.lux-rsvp:hover {
+  background: rgba(184,132,30,0.1);
+  border-color: rgba(220,175,60,0.9);
+  color: var(--gold-warm);
+}
+
+.lux-rsvp:focus-visible {
+  outline: 2px solid var(--gold);
+}
+
+/* ─── Section divider ─────────────────────────────────────── */
+.lux-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 clamp(24px, 7%, 56px);
+}
+
+.lux-section-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,148,42,0.22), transparent);
+}
+
+/* ─── Our Story ───────────────────────────────────────────── */
+.lux-story {
+  padding: 48px clamp(20px, 6.5%, 52px) 56px;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 36px;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: none;
+  position: relative;
+}
+
+.lux-story::before {
+  content: none;
+}
+
+.lux-story-copy h2 {
+  margin: 0;
+  color: var(--gold-pale);
+  font-family: var(--font-display), serif;
+  font-size: clamp(11px, 1.8vw, 14px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(80,50,0,0.4);
+}
+
+.lux-story-ornament {
+  margin-top: 12px;
+}
+
+.lux-story-copy p {
+  margin: 18px 0 0;
+  color: rgba(232,200,142,0.72);
+  font-family: var(--font-body), serif;
+  font-size: clamp(11.5px, 1.7vw, 13.5px);
+  line-height: 1.8;
+}
+
+.lux-story-copy a {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold-bright);
+  font-family: var(--font-display), serif;
+  font-size: clamp(9px, 1.4vw, 11px);
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  text-transform: uppercase;
+  opacity: 0.78;
+  transition: opacity 0.18s ease;
+}
+
+.lux-story-copy a:hover { opacity: 1; }
+
+/* Photo frame — clean square, gold border, no dark fill */
+.lux-photo-frame {
+  position: relative;
+  background: transparent;
+  border: 1px solid rgba(184,132,30,0.35);
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.lux-photo-frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(184,132,30,0.18);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lux-photo-frame::after { content: none; }
+
+.lux-photo {
+  display: none;
+}
+
+.lux-photo-placeholder {
+  font-family: var(--font-display), serif;
+  font-size: clamp(9px, 1.3vw, 11px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(184,132,30,0.35);
+}
+
+/* ─── The Celebration ─────────────────────────────────────── */
+.lux-celebration {
+  padding: 48px clamp(20px, 6.5%, 52px) 56px;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: none;
+  position: relative;
+}
+
+.lux-celebration::before {
+  content: none;
+}
+
+.lux-celebration h2 {
+  margin: 0;
+  color: var(--gold-pale);
+  font-family: var(--font-display), serif;
+  font-size: clamp(11px, 1.8vw, 14px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(80,50,0,0.4);
+}
+
+.lux-celebration-ornament {
+  margin: 12px 0 28px;
+  display: flex;
+  justify-content: center;
+}
+
+.lux-event-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(201,148,42,0.13);
+  margin-top: 4px;
+}
+
+.lux-event-item {
+  padding: 22px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.lux-event-item + .lux-event-item {
+  border-left: 1px solid rgba(201,148,42,0.18);
+}
+
+.lux-event-label {
+  margin: 0;
+  color: rgba(218,178,100,0.85);
+  font-family: var(--font-display), serif;
+  font-size: clamp(8.5px, 1.3vw, 10.5px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lux-event-time {
+  margin: 0;
+  color: rgba(232,200,142,0.6);
+  font-family: var(--font-body), serif;
+  font-size: clamp(9px, 1.4vw, 11px);
+  letter-spacing: 0.04em;
+}
+
+/* ─── Closing Quote ───────────────────────────────────────── */
+.lux-quote {
+  padding: 40px 5% 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  /* Seamless fade — no hard border */
+  border-top: none;
+  position: relative;
+}
+
+.lux-quote::before {
+  content: none;
+}
+
+.lux-quote p {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-size: clamp(9px, 1.4vw, 11px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(224,184,90,0.6);
+  text-shadow: 0 1px 6px rgba(60,30,0,0.4);
+}
+
+.lux-quote span {
+  font-size: clamp(18px, 3vw, 26px);
+  line-height: 1;
+  color: rgba(184,132,30,0.55);
+}
+
+/* ─── Utilities ───────────────────────────────────────────── */
+::selection {
+  background: rgba(201,148,42,0.3);
+  color: #1a0e00;
+}
+
+@keyframes goldShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+.gold-shimmer {
+  background: linear-gradient(
+    118deg,
+    #7a5410 0%,
+    #b8841e 12%,
+    #d9a83a 24%,
+    #f0c96a 38%,
+    #fde79a 50%,
+    #e8b84b 62%,
+    #b8841e 76%,
+    #d9a83a 88%,
+    #7a5410 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: goldShimmer 5s linear infinite;
+}
+
+/* ─── Responsive ──────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .lux-header-img-wrap::after {
+    height: 12px;
+  }
+
+  .lux-flourish {
+    width: 45%;
+    height: auto;
+  }
+
+  .lux-side-floral {
+    width: clamp(90px, 20%, 128px);
+    height: 700px;
+    opacity: 0.6;
+  }
+
+  .lux-nav {
+    font-size: 8.5px;
+    padding: 14px 10px 0;
+  }
+
+  .lux-nav-group { gap: clamp(10px, 2.5vw, 16px); }
+
+  .lux-seal-img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .lux-and-row { margin: 14px 0; }
+
+  .lux-date-row { width: 100%; }
+
+  .lux-date-center { padding: 8px 16px; }
+
+  .lux-story {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 40px 16px;
+  }
+
+  .lux-story-copy { text-align: center; }
+  .lux-story-ornament { display: flex; justify-content: center; }
+
+  .lux-celebration { padding: 40px 12px 48px; }
+
+  .lux-event-item { padding: 16px 4px 8px; }
+
+  .lux-event-item svg {
+    width: 24px;
+    height: 26px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Video intro ──────────────────────────────────────── */
+.env-video-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  background: #070205;
+}
+
+/* Desktop: fill screen */
+.env-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+/* Mobile: landscape video on a tall portrait screen.
+   Show full width (no left/right clip) with gradient fades
+   at top & bottom that disguise the letterbox as a
+   cinematic vignette — the TikTok "full screen" feel. */
+@media (max-width: 768px) {
+  .env-video {
+    height: auto;
+    object-fit: unset;
+  }
+
+  .env-video-wrap::before,
+  .env-video-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 38%;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .env-video-wrap::before {
+    top: 0;
+    background: linear-gradient(to bottom, #070205 0%, transparent 100%);
+  }
+
+  .env-video-wrap::after {
+    bottom: 0;
+    background: linear-gradient(to top, #070205 0%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-shimmer { animation: none; }
+  .lux-seal-btn, .lux-rsvp { transition: none; }
+  .env-video { transform: none; }
 }

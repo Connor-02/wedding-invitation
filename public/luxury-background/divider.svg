@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 80" fill="none">
+  <defs>
+    <linearGradient id="dividerGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6e4a18" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#d8b66b" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#6e4a18" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 52 C260 24 520 14 720 14 C920 14 1180 24 1440 52" stroke="url(#dividerGold)" stroke-width="1.25" fill="none"/>
+</svg>
